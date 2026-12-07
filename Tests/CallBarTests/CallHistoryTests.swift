@@ -54,7 +54,8 @@ final class CallHistoryTests: XCTestCase {
         let lists = SavedCalls(directory: directory)
         let launcher = ControllableLauncher()
         launcher.shouldWait = true
-        let model = DialerViewModel(dialCall: DialCall(launcher: launcher), lists: lists)
+        let time = Date(timeIntervalSince1970: 1_793_534_400.125)
+        let model = DialerViewModel(dialCall: DialCall(launcher: launcher), lists: lists, now: { time })
         model.rawNumber = "0201234567"
         let opened = expectation(description: "Request has reached the stub handler")
         launcher.onOpen = { opened.fulfill() }
@@ -63,7 +64,7 @@ final class CallHistoryTests: XCTestCase {
         let pending = try XCTUnwrap(lists.history.first)
         let interrupted = try XCTUnwrap(SavedCalls(directory: directory).history.first)
         XCTAssertEqual(interrupted.id, pending.id)
-        XCTAssertEqual(interrupted.time, pending.time)
+        XCTAssertEqual(interrupted.time, time)
         XCTAssertEqual(interrupted.result, .unknown)
 
         let restore = try blockWrites(to: directory.appendingPathComponent("Recents.json"))
