@@ -58,7 +58,7 @@ Live checks used macOS 27.2.1 on Apple Silicon, a window-anchored AppKit popover
 
 ### Repeatable UI tests
 
-Open `CallBarUI.xcodeproj` and test the shared `CallBarUI` scheme, or run this command from the repository in a logged-in macOS graphical session.
+Local runs use `swift test --parallel` and exclude desktop UI automation. For a dedicated UI acceptance session on a test Mac, run the shared `CallBarUI` scheme in a logged-in graphical session.
 
 ```bash
 xcodebuild -project CallBarUI.xcodeproj -scheme CallBarUI \
