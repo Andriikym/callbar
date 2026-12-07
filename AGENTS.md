@@ -10,6 +10,8 @@ behavior. It defines the MVP boundaries and number-handling contract.
   include the version bump in the pull request.
 - Run `swift test --parallel`. Linux runs only CallBarCoreTests; macOS also runs
   CallBarTests, including the system adapter tests with a stub workspace.
+- Exclude the separate `CallBarUI` Xcode scheme from local test runs. It drives
+  the active desktop.
 - On macOS, run `./scripts/build-app.sh arm64` and `./scripts/build-app.sh x86_64`
   to build and verify both architecture-specific bundles.
 - Run `bash -n scripts/build-app.sh scripts/verify-app.sh` when changing scripts.

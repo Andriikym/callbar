@@ -23,7 +23,7 @@ CallBar sends the number to the phone link handler registered with macOS. macOS 
 ~~~sh
 git clone https://github.com/Andriikym/callbar.git
 cd callbar
-swift test
+swift test --parallel
 ./scripts/build-app.sh
 open "dist/$(uname -m)/CallBar.app"
 ~~~
