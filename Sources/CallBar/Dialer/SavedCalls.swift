@@ -76,8 +76,7 @@ final class SavedCalls {
     private(set) var historyWriteFailed = false
 
     init(directory: URL) {
-        favoriteStore = LocalList(url: directory.appendingPathComponent("Favorites.json"),
-                                  schemaVersion: 2, validate: Favorite.validate)
+        favoriteStore = LocalList(url: directory.appendingPathComponent("Favorites.json"), validate: Favorite.validate)
         historyStore = LocalList(url: directory.appendingPathComponent("Recents.json"), validate: CallAttempt.validate)
     }
 
