@@ -6,14 +6,11 @@ The `CI` workflow runs on every pull request, pushes to `main`, and manual
 dispatches. It uses a read-only repository token and requires no project secrets.
 New commits cancel the previous run for the same PR.
 
-| Check | What it verifies |
-| --- | --- |
-| Core tests (Swift 5.9, Linux) | The Foundation-only core and its contracts on the minimum supported Swift toolchain |
-| Test on Apple Silicon and package macOS apps | Core, view model, and stubbed system adapter tests; shell syntax; arm64 + x86_64 release builds; bundle and signature verification |
-| PR checks | Both jobs succeeded; a failed, cancelled, or skipped dependency cannot pass this check |
-
-The macOS job publishes both verified app archives for 14 days. See
-[manual-testing.md](manual-testing.md) for the device checks that CI cannot cover.
+The `PR checks` job runs on Apple Silicon with the macOS runner’s Swift toolchain.
+It checks shell syntax, runs the core and app test suites, and builds and verifies
+the arm64 and x86_64 release bundles. It publishes both verified app archives
+for 14 days. See [manual-testing.md](manual-testing.md) for the device checks
+that CI cannot cover.
 
 To require CI before merging, configure a rule for `main` in GitHub repository
 **Settings → Rules → Rulesets** (or branch protection): require a pull request and
