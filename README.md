@@ -30,13 +30,13 @@ open "dist/$(uname -m)/CallBar.app"
 
 You can open Package.swift in Xcode. To run the menu bar app, use the built CallBar.app bundle. The script applies a local ad hoc signature; public distribution with Developer ID and notarization is a separate step.
 
-GitHub Actions runs the Swift tests on Apple Silicon, then builds, verifies, and uploads separate Apple Silicon and Intel ZIPs. To build for a specific architecture locally, pass `arm64` or `x86_64` to `./scripts/build-app.sh`. On Linux, only the independent CallBarCore module and its tests are available.
+GitHub Actions runs the Swift tests on Apple Silicon. Pushes to `main` and manual workflow runs also build, verify, and upload separate Apple Silicon and Intel ZIPs. To build for a specific architecture locally, pass `arm64` or `x86_64` to `./scripts/build-app.sh`. On Linux, only the independent CallBarCore module and its tests are available.
 
 ## Try the packaged MVP
 
 The actual UI and a call through iPhone still need hands-on acceptance.
 
-1. Open a successful run of the [CI workflow](https://github.com/Andriikym/callbar/actions/workflows/ci.yml).
+1. Open a successful run of the [CI workflow](https://github.com/Andriikym/callbar/actions/workflows/ci.yml) that was started manually or triggered by a push to `main`.
 2. Download the `CallBar-macOS-arm64` artifact for Apple Silicon or `CallBar-macOS-x86_64` for Intel. GitHub may require you to sign in.
 3. Extract the downloaded artifact, then extract the enclosed ZIP.
 4. Open CallBar.app and use the phone icon in the menu bar.

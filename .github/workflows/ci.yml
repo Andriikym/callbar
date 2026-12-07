@@ -32,10 +32,13 @@ jobs:
       - name: Test core and presentation
         run: swift test --parallel
       - name: Build and verify Apple Silicon app
+        if: github.event_name != 'pull_request'
         run: ./scripts/build-app.sh arm64
       - name: Build and verify Intel app
+        if: github.event_name != 'pull_request'
         run: ./scripts/build-app.sh x86_64
       - name: Save Apple Silicon archive
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CallBar-macOS-arm64
@@ -43,6 +46,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Save Intel archive
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CallBar-macOS-x86_64
