@@ -274,7 +274,7 @@ final class DialerViewController: NSViewController, NSTextFieldDelegate {
         }
 
         var selection: NSButton?
-        let rows = favorites.enumerated().map { index, favorite in
+        let rows = favorites.enumerated().map { index, favorite -> (id: UUID, view: NSView) in
             let load = NumberRowButton(title: favorite.name, detail: favorite.number) { [weak self] in
                 self?.selectFavorite(favorite.id)
             }
@@ -285,10 +285,32 @@ final class DialerViewController: NSViewController, NSTextFieldDelegate {
             let remove = PopoverButton("Remove \(favorite.name), \(favorite.number)", symbol: "trash", style: .plain) { [weak self] in
                 self?.confirmRemoval([favorite])
             }
-            return listRow(load, actions: [edit, remove], hasDivider: index < favorites.count - 1)
+            var actions: [NSView] = [edit, remove]
+            if favorites.count > 1 { actions.insert(FavoriteDragHandle(favorite: favorite), at: 0) }
+            return (favorite.id, listRow(load, actions: actions, hasDivider: index < favorites.count - 1))
         }
-        show(rows.isEmpty ? emptyFavorites() : listScrollView(rows: rows))
+        let content = rows.isEmpty ? emptyFavorites() : FavoriteOrderScrollView(rows: rows) { [weak self] id, destination in
+            self?.moveFavorite(id, before: destination)
+        }
+        show(content)
         if focus { focusRow(selection, fallback: listActions) }
+    }
+
+    private func moveFavorite(_ id: UUID, before destination: UUID?) {
+        guard tab == .favorites else { return }
+        do {
+            try model.lists.moveFavorite(id: id, before: destination)
+            favoriteSelection = id
+            showTab(focus: true)
+        } catch {
+            let cancel: () -> Void = { [weak self] in self?.showTab(focus: true) }
+            let cancelButton = PopoverButton("Cancel", action: cancel)
+            let retry = PopoverButton("Retry") { [weak self] in self?.moveFavorite(id, before: destination) }
+            let message = bodyLabel(error.localizedDescription, color: .systemRed)
+            showPanel(verticalStack([message, horizontalStack([NSView(), cancelButton, retry]), NSView()]),
+                      cancel: cancel)
+            view.window?.makeFirstResponder(cancelButton)
+        }
     }
 
     private func emptyFavorites() -> NSView {

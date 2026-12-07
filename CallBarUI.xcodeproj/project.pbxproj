@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		30E4ED5CAB214542822D26A4 /* Bundle+Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83469FEAA62440CB801AC417 /* Bundle+Version.swift */; };
 		38AF258E5DA0C749646371D6 /* PopoverControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2763D8DA73B37975F0E1B7 /* PopoverControls.swift */; };
+		5AFFA0F342C540B2BF5F0DF5 /* FavoriteOrderScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 481877582D074746AFDAAFE4 /* FavoriteOrderScrollView.swift */; };
 		59105C55010AE8615ACFAB3D /* DialerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED56EE3FED354C29E306AF3C /* DialerViewModel.swift */; };
 		5D71E4856A33F27334D04360 /* SetupGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4ED3ED3723586BAC8CEB35 /* SetupGuideView.swift */; };
 		6BEF830379C5A73D974F613F /* TabActionsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA92C24EC4E3575E3167790 /* TabActionsUITests.swift */; };
@@ -44,6 +45,7 @@
 		C12E6ACB1E4CEBCCDFEC58FE /* CallBarUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CallBarUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C54B2FA8FA29AC9C8EA0ABE7 /* CallBar */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CallBar; path = .; sourceTree = SOURCE_ROOT; };
 		CB2763D8DA73B37975F0E1B7 /* PopoverControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverControls.swift; sourceTree = "<group>"; };
+		481877582D074746AFDAAFE4 /* FavoriteOrderScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteOrderScrollView.swift; sourceTree = "<group>"; };
 		ED56EE3FED354C29E306AF3C /* DialerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialerViewModel.swift; sourceTree = "<group>"; };
 		FA7D4559DC5C80208F64DEAC /* LocalList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalList.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -76,6 +78,7 @@
 				ED56EE3FED354C29E306AF3C /* DialerViewModel.swift */,
 				76C7B926659B51FD0D6D1526 /* FavoriteEditorView.swift */,
 				CB2763D8DA73B37975F0E1B7 /* PopoverControls.swift */,
+				481877582D074746AFDAAFE4 /* FavoriteOrderScrollView.swift */,
 				478135C5022DBE2E91C1010B /* SavedCalls.swift */,
 				2B4ED3ED3723586BAC8CEB35 /* SetupGuideView.swift */,
 			);
@@ -246,6 +249,7 @@
 				7654D4E765AA171E15454A78 /* LocalList.swift in Sources */,
 				9FFC634C19A9FC5FEADF8A6C /* MainMenu.swift in Sources */,
 				38AF258E5DA0C749646371D6 /* PopoverControls.swift in Sources */,
+				5AFFA0F342C540B2BF5F0DF5 /* FavoriteOrderScrollView.swift in Sources */,
 				8154EF8D4A4EF201D7EBA0E9 /* PopoverTestHost.swift in Sources */,
 				F7DCD1E40DEC4722FBE2BB80 /* SavedCalls.swift in Sources */,
 				5D71E4856A33F27334D04360 /* SetupGuideView.swift in Sources */,
