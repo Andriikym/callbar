@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		30E4ED5CAB214542822D26A4 /* Bundle+Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83469FEAA62440CB801AC417 /* Bundle+Version.swift */; };
 		38AF258E5DA0C749646371D6 /* PopoverControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2763D8DA73B37975F0E1B7 /* PopoverControls.swift */; };
 		59105C55010AE8615ACFAB3D /* DialerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED56EE3FED354C29E306AF3C /* DialerViewModel.swift */; };
 		5D71E4856A33F27334D04360 /* SetupGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4ED3ED3723586BAC8CEB35 /* SetupGuideView.swift */; };
@@ -37,6 +38,7 @@
 		5B8A69486D28359041A71DBE /* PopoverTestHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverTestHost.swift; sourceTree = "<group>"; };
 		76C7B926659B51FD0D6D1526 /* FavoriteEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteEditorView.swift; sourceTree = "<group>"; };
 		8095D65643FA42A59D560D34 /* CallBarUITestHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CallBarUITestHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		83469FEAA62440CB801AC417 /* Bundle+Version.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Version.swift"; sourceTree = "<group>"; };
 		BB35494B978F31BFADF4BE79 /* DialerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialerViewController.swift; sourceTree = "<group>"; };
 		C1237556CB02A826ABD89DD7 /* MainMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenu.swift; sourceTree = "<group>"; };
 		C12E6ACB1E4CEBCCDFEC58FE /* CallBarUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CallBarUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -81,6 +83,15 @@
 			path = Sources/CallBar/Dialer;
 			sourceTree = "<group>";
 		};
+		84C2B4A4D3244BC58F3DF52B /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				83469FEAA62440CB801AC417 /* Bundle+Version.swift */,
+			);
+			name = Extensions;
+			path = Sources/CallBar/Extensions;
+			sourceTree = "<group>";
+		};
 		90CD8EB3D93AD274A7603240 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -123,6 +134,7 @@
 				C4A91434CED8499F848D9C8A /* CallBarUITestHost */,
 				F2845AB2C6D3E57FEA2934E7 /* CallBarUITests */,
 				774B8282E31DB09F4FA58CE9 /* Dialer */,
+				84C2B4A4D3244BC58F3DF52B /* Extensions */,
 				90CD8EB3D93AD274A7603240 /* Packages */,
 				AEFFA072E36382CE49768902 /* Platform */,
 				5B7E3B05ACC96D91DAAB5042 /* Products */,
@@ -227,6 +239,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				30E4ED5CAB214542822D26A4 /* Bundle+Version.swift in Sources */,
 				FDC59C83369EB131BDFE88F4 /* DialerViewController.swift in Sources */,
 				59105C55010AE8615ACFAB3D /* DialerViewModel.swift in Sources */,
 				6EA0E5DA9B4EE5C096D6581C /* FavoriteEditorView.swift in Sources */,
