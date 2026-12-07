@@ -7,10 +7,10 @@ dispatches. It uses a read-only repository token and requires no project secrets
 New commits cancel the previous run for the same PR.
 
 The `PR checks` job runs on Apple Silicon with the macOS runner’s Swift toolchain.
-It checks shell syntax, runs the core and app test suites, and builds and verifies
-the arm64 and x86_64 release bundles. It publishes both verified app archives
-for 14 days. See [manual-testing.md](manual-testing.md) for the device checks
-that CI cannot cover.
+It checks shell syntax and runs the core and app test suites on every run.
+Pushes to `main` and manual runs also build and verify the arm64 and x86_64
+release bundles and upload both archives for 14 days. See
+[manual-testing.md](manual-testing.md) for device checks outside CI.
 
 To require CI before merging, configure a rule for `main` in GitHub repository
 **Settings → Rules → Rulesets** (or branch protection): require a pull request and
