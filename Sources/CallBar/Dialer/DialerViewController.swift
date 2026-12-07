@@ -97,8 +97,26 @@ final class DialerViewController: NSViewController, NSTextFieldDelegate {
         setupButton.font = .systemFont(ofSize: 11.5)
         let quit = PopoverButton("Quit CallBar", style: .plain) { NSApp.terminate(nil) }
         quit.font = .systemFont(ofSize: 11.5)
-        let footer = horizontalStack([setupButton, NSView(), quit])
-        footer.heightAnchor.constraint(equalToConstant: 23).isActive = true
+        let version = NSTextField(labelWithString: Bundle.main.callBarVersionLabel)
+        version.font = .systemFont(ofSize: 10)
+        version.textColor = .secondaryLabelColor
+        version.alignment = .center
+        version.setAccessibilityLabel("CallBar version \(version.stringValue)")
+
+        let footer = NSView()
+        for item in [setupButton, version, quit] {
+            item.translatesAutoresizingMaskIntoConstraints = false
+            footer.addSubview(item)
+            item.centerYAnchor.constraint(equalTo: footer.centerYAnchor).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            footer.heightAnchor.constraint(equalToConstant: 23),
+            setupButton.leadingAnchor.constraint(equalTo: footer.leadingAnchor),
+            version.centerXAnchor.constraint(equalTo: footer.centerXAnchor),
+            version.leadingAnchor.constraint(greaterThanOrEqualTo: setupButton.trailingAnchor, constant: 6),
+            quit.leadingAnchor.constraint(greaterThanOrEqualTo: version.trailingAnchor, constant: 6),
+            quit.trailingAnchor.constraint(equalTo: footer.trailingAnchor)
+        ])
         let chrome = verticalStack([header, segments, body, divider, footer], spacing: 10)
         chrome.setCustomSpacing(14, after: header)
         chrome.setCustomSpacing(12, after: segments)
