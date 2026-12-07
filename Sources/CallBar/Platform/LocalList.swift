@@ -24,39 +24,41 @@ enum StoredListKind {
     }
 }
 
-private struct ListFileHeader: Decodable {
-    let schemaVersion: Int
-}
-
-private struct ListFile<Entry: Codable>: Codable {
+private struct ListFileV1<Entry: Codable>: Codable {
     let schemaVersion: Int
     let entries: [Entry]
+
+    init(entries: [Entry]) {
+        self.schemaVersion = 1
+        self.entries = entries
+    }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try fields.decode(Int.self, forKey: .schemaVersion)
+        guard schemaVersion <= 1 else { throw ListReadIssue.newerVersion(schemaVersion) }
+        guard schemaVersion == 1 else { throw ListReadIssue.unreadable }
+        entries = try fields.decode([Entry].self, forKey: .entries)
+    }
 }
 
 struct LocalList<Entry: Codable & Identifiable> {
     let url: URL
     private let validateEntries: ([Entry]) throws -> Void
-    private let schemaVersion: Int
     private(set) var entries: [Entry] = []
     private(set) var readIssue: ListReadIssue?
 
-    init(url: URL, schemaVersion: Int = 1, validate: @escaping ([Entry]) throws -> Void) {
+    init(url: URL, validate: @escaping ([Entry]) throws -> Void) {
         self.url = url
-        self.schemaVersion = schemaVersion
         self.validateEntries = validate
         reload()
     }
 
     mutating func reload() {
         do {
-            let data = try Data(contentsOf: url)
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .secondsSince1970
-            let version = try decoder.decode(ListFileHeader.self, from: data).schemaVersion
-            guard version <= schemaVersion else { throw ListReadIssue.newerVersion(version) }
-            guard version >= 1 else { throw ListReadIssue.unreadable }
-            // Favorites v2 gives the existing array order meaning and keeps the v1 record layout.
-            let file = try decoder.decode(ListFile<Entry>.self, from: data)
+            let file = try decoder.decode(ListFileV1<Entry>.self, from: Data(contentsOf: url))
             try validate(file.entries)
             entries = file.entries
             readIssue = nil
@@ -73,7 +75,7 @@ struct LocalList<Entry: Codable & Identifiable> {
         try validate(updated)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .secondsSince1970
-        let data = try encoder.encode(ListFile(schemaVersion: schemaVersion, entries: updated))
+        let data = try encoder.encode(ListFileV1(entries: updated))
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
         try data.write(to: url, options: .atomic)
