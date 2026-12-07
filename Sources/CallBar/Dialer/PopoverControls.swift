@@ -220,7 +220,7 @@ final class NumberRowButton: PopoverButton {
 }
 
 @MainActor
-func listRow(_ selection: NumberRowButton, actions: [PopoverButton], hasDivider: Bool) -> NSView {
+func listRow(_ selection: NumberRowButton, actions: [NSView], hasDivider: Bool) -> NSView {
     let row = NSView()
     let controls = horizontalStack(actions)
     for action in actions {
@@ -293,6 +293,12 @@ func bodyLabel(_ title: String, color: NSColor = .secondaryLabelColor) -> NSText
 @MainActor
 func listScrollView(rows: [NSView]) -> NSScrollView {
     let scroll = NSScrollView()
+    configureListScrollView(scroll, rows: rows)
+    return scroll
+}
+
+@MainActor
+func configureListScrollView(_ scroll: NSScrollView, rows: [NSView]) {
     scroll.drawsBackground = false
     scroll.hasVerticalScroller = true
     scroll.autohidesScrollers = true
@@ -311,7 +317,6 @@ func listScrollView(rows: [NSView]) -> NSScrollView {
         stack.trailingAnchor.constraint(equalTo: document.trailingAnchor, constant: -3),
         stack.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -2)
     ])
-    return scroll
 }
 
 private final class FlippedListView: NSView {

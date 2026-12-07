@@ -4,7 +4,7 @@ import XCTest
 
 final class StorageV1CompatibilityTests: XCTestCase {
     @MainActor
-    func testFreshStoresWriteV1OnFirstCommitAndReopenWithoutRedialing() async throws {
+    func testFreshStoresWriteCurrentVersionsAndReopenWithoutRedialing() async throws {
         let directory = try temporaryDirectory()
         let lists = SavedCalls(directory: directory)
         let favorites = directory.appendingPathComponent("Favorites.json")
@@ -13,7 +13,8 @@ final class StorageV1CompatibilityTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: recents.path))
 
         let favorite = try lists.saveFavorite(id: nil, name: "Desk", rawNumber: "00 123")
-        XCTAssertEqual(try records(in: favorites), [["id": favorite.id.uuidString, "name": "Desk", "number": "00123"]])
+        XCTAssertEqual(try records(in: favorites, version: 2),
+                       [["id": favorite.id.uuidString, "name": "Desk", "number": "00123"]])
         XCTAssertFalse(FileManager.default.fileExists(atPath: recents.path))
 
         let launcher = ControllableLauncher()
@@ -34,6 +35,39 @@ final class StorageV1CompatibilityTests: XCTestCase {
         XCTAssertEqual(reopened.favorites, [favorite])
         XCTAssertEqual(reopened.history, [attempt])
         XCTAssertEqual(launcher.requests.count, 1)
+    }
+
+    @MainActor
+    func testV1FavoritesUseStoredOrderAndUpgradeOnFirstSuccessfulMove() throws {
+        let directory = try temporaryDirectory()
+        let favorites = directory.appendingPathComponent("Favorites.json")
+        let recents = directory.appendingPathComponent("Recents.json")
+        let fixtureRecords = try records(in: fixture("Favorites.json"))
+        let original = try JSONSerialization.data(withJSONObject: [
+            "schemaVersion": 1, "entries": Array(fixtureRecords.reversed())
+        ])
+        try original.write(to: favorites)
+        try FileManager.default.copyItem(at: fixture("Recents.json"), to: recents)
+        let originalHistory = try Data(contentsOf: recents)
+
+        let lists = SavedCalls(directory: directory)
+        let displayed = lists.favorites
+        XCTAssertEqual(displayed.map(\.number), ["+12025550142", "00123"])
+        XCTAssertEqual(try Data(contentsOf: favorites), original)
+        let first = try XCTUnwrap(displayed.first)
+
+        let restore = try blockWrites(to: favorites)
+        XCTAssertThrowsError(try lists.moveFavorite(id: first.id, before: nil))
+        XCTAssertEqual(lists.favorites, displayed)
+        try restore()
+        XCTAssertEqual(try Data(contentsOf: favorites), original)
+
+        try lists.moveFavorite(id: first.id, before: nil)
+        let reordered = try Data(contentsOf: favorites)
+        XCTAssertEqual(try records(in: favorites, version: 2), fixtureRecords)
+        XCTAssertEqual(SavedCalls(directory: directory).favorites, Array(displayed.reversed()))
+        XCTAssertEqual(try Data(contentsOf: favorites), reordered)
+        XCTAssertEqual(try Data(contentsOf: recents), originalHistory)
     }
 
     @MainActor
@@ -72,13 +106,13 @@ final class StorageV1CompatibilityTests: XCTestCase {
 
     @MainActor
     func testUnreadableFilesBlockWritesAndRetriesIndependently() async throws {
-        let cases: [(String, ListReadIssue)] = [
-            (#"{"schemaVersion":2,"entries":{"newLayout":true}}"#, .newerVersion(2)),
-            ("[]", .unreadable),
-            ("invalid JSON", .unreadable)
-        ]
-        for (json, expectedIssue) in cases {
-            for filename in ["Favorites.json", "Recents.json"] {
+        for (filename, newerVersion) in [("Favorites.json", 3), ("Recents.json", 2)] {
+            let cases: [(String, ListReadIssue)] = [
+                (#"{"schemaVersion":\#(newerVersion),"entries":{"newLayout":true}}"#, .newerVersion(newerVersion)),
+                ("[]", .unreadable),
+                ("invalid JSON", .unreadable)
+            ]
+            for (json, expectedIssue) in cases {
                 let directory = try temporaryDirectory()
                 let blocked = directory.appendingPathComponent(filename)
                 let original = Data(json.utf8)
@@ -130,10 +164,10 @@ final class StorageV1CompatibilityTests: XCTestCase {
         }
     }
 
-    private func records(in file: URL) throws -> [[String: String]] {
+    private func records(in file: URL, version: Int = 1) throws -> [[String: String]] {
         let json = try JSONSerialization.jsonObject(with: Data(contentsOf: file))
         let object = try XCTUnwrap(json as? [String: Any])
-        XCTAssertEqual(object["schemaVersion"] as? Int, 1)
+        XCTAssertEqual(object["schemaVersion"] as? Int, version)
         let entries = try XCTUnwrap(object["entries"] as? [[String: Any]])
         return entries.map { $0.mapValues { String(describing: $0) } }
     }

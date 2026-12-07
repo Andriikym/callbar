@@ -85,7 +85,7 @@ final class FavoritesAcceptanceTests: XCTestCase {
         XCTAssertEqual(app.model.lists.favorite(for: frontDesk.number), frontDesk)
         editor.numberField.stringValue = "(020) 123-4567"
         try button("Save favorite", in: app.view).performClick(nil)
-        XCTAssertEqual(app.model.lists.favorites.first?.id, frontDesk.id)
+        XCTAssertEqual(app.model.lists.favorites.map(\.id), [other.id, frontDesk.id])
 
         app.open(1)
         XCTAssertEqual(views(NumberRowButton.self, in: app.view).first?.titleLabel.stringValue, "Alex")
@@ -114,6 +114,49 @@ final class FavoritesAcceptanceTests: XCTestCase {
         XCTAssertEqual(app.launcher.requests.map(\.number.canonical), ["0201234569"])
         XCTAssertEqual(app.model.lists.history.map(\.number), ["0201234569", frontDesk.number])
         XCTAssertEqual(SavedCalls(directory: app.directory).favorite(for: "0201234568")?.name, "Alex")
+    }
+
+    @MainActor
+    func testFavoriteMovesPersistAndPreserveDraftHistoryAndEditedPosition() throws {
+        let app = fixture()
+        let lists = app.model.lists
+        let first = try lists.saveFavorite(id: nil, name: "Desk", rawNumber: "00123")
+        app.open(2)
+        XCTAssertTrue(views(FavoriteDragHandle.self, in: app.view).isEmpty)
+        let second = try lists.saveFavorite(id: nil, name: "Desk", rawNumber: "00456")
+        let third = try lists.saveFavorite(id: nil, name: "Support", rawNumber: "+12025550142")
+        let attempt = lists.startAttempt(number: second.number, at: Date(timeIntervalSince1970: 1_793_534_400))
+        lists.finishAttempt(attempt, with: .sent)
+        let history = lists.history
+        app.open(0)
+        try XCTUnwrap(views(NSTextField.self, in: app.view).first { $0.isEditable }).stringValue = "00999"
+        app.open(2)
+        XCTAssertEqual(views(FavoriteDragHandle.self, in: app.view).count, 3)
+        XCTAssertEqual(views(NumberRowButton.self, in: app.view).map { $0.detailLabel.stringValue },
+                       [third.number, second.number, first.number])
+
+        let file = app.directory.appendingPathComponent("Favorites.json")
+        let before = try Data(contentsOf: file)
+        try lists.moveFavorite(id: third.id, before: second.id)
+        XCTAssertThrowsError(try lists.moveFavorite(id: third.id, before: UUID()))
+        XCTAssertEqual(try Data(contentsOf: file), before)
+        let restore = try blockWrites(to: file)
+        XCTAssertThrowsError(try lists.moveFavorite(id: third.id, before: nil))
+        XCTAssertEqual(lists.favorites, [third, second, first])
+        try restore()
+        XCTAssertEqual(try Data(contentsOf: file), before)
+
+        try lists.moveFavorite(id: third.id, before: nil)
+        try lists.moveFavorite(id: first.id, before: second.id)
+        let renamed = try lists.saveFavorite(id: third.id, name: "Zulu", rawNumber: third.number)
+        let added = try lists.saveFavorite(id: nil, name: "Alpha", rawNumber: "00789")
+        app.open(2)
+        let expected = [added, first, second, renamed]
+        XCTAssertEqual(views(NumberRowButton.self, in: app.view).map { $0.detailLabel.stringValue }, expected.map(\.number))
+        XCTAssertEqual(SavedCalls(directory: app.directory).favorites, expected)
+        XCTAssertEqual(app.model.rawNumber, "00999")
+        XCTAssertEqual(lists.history, history)
+        XCTAssertTrue(app.launcher.requests.isEmpty)
     }
 
     @MainActor

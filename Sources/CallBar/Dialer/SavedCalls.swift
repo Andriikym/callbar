@@ -76,7 +76,8 @@ final class SavedCalls {
     private(set) var historyWriteFailed = false
 
     init(directory: URL) {
-        favoriteStore = LocalList(url: directory.appendingPathComponent("Favorites.json"), validate: Favorite.validate)
+        favoriteStore = LocalList(url: directory.appendingPathComponent("Favorites.json"),
+                                  schemaVersion: 2, validate: Favorite.validate)
         historyStore = LocalList(url: directory.appendingPathComponent("Recents.json"), validate: CallAttempt.validate)
     }
 
@@ -85,12 +86,7 @@ final class SavedCalls {
     var favoritesReadFailed: Bool { favoritesReadIssue != nil }
     var historyReadFailed: Bool { historyReadIssue != nil }
 
-    var favorites: [Favorite] {
-        favoriteStore.entries.sorted {
-            let order = $0.name.localizedStandardCompare($1.name)
-            return order == .orderedSame ? $0.number < $1.number : order == .orderedAscending
-        }
-    }
+    var favorites: [Favorite] { favoriteStore.entries }
 
     var history: [CallAttempt] {
         historyWithUnsavedAttempts.map { entry in
@@ -126,7 +122,7 @@ final class SavedCalls {
         if let index {
             entries[index] = favorite
         } else {
-            entries.append(favorite)
+            entries.insert(favorite, at: 0)
         }
         try commitFavorites(entries)
         return favorite
@@ -135,6 +131,27 @@ final class SavedCalls {
     func removeFavorites(ids: Set<UUID>) throws {
         let remaining = favoriteStore.entries.filter { !ids.contains($0.id) }
         if remaining.count != favoriteStore.entries.count { try commitFavorites(remaining) }
+    }
+
+    func moveFavorite(id: UUID, before destinationID: UUID?) throws {
+        guard !favoritesReadFailed else { throw FavoriteError.writeFailed }
+        var entries = favoriteStore.entries
+        guard let source = entries.firstIndex(where: { $0.id == id }) else { throw FavoriteError.missingFavorite }
+        guard id != destinationID else { return }
+
+        let favorite = entries.remove(at: source)
+        let destination: Int
+        if let destinationID {
+            guard let index = entries.firstIndex(where: { $0.id == destinationID }) else {
+                throw FavoriteError.missingFavorite
+            }
+            destination = index
+        } else {
+            destination = entries.endIndex
+        }
+        guard destination != source else { return }
+        entries.insert(favorite, at: destination)
+        try commitFavorites(entries)
     }
 
     private func commitFavorites(_ entries: [Favorite]) throws {

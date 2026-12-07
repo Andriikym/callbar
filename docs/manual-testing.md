@@ -69,6 +69,20 @@ The UI tests drive the production controller through an AppKit popover hosted by
 
 All four UI tests passed on 24 November 2026. They also verified the Favorites separator and menu position, keyboard navigation with the arrow keys, opening and canceling the blank editor from empty Favorites, and persistence across a fresh process for both clears. See the [named results](verification.md#list-actions-menu--2026-11-24).
 
+## Favorites drag-to-reorder checks
+
+Use at least three favorites. Include enough rows to scroll for M9.2. Use a stub launcher if checking call counts.
+
+| Scenario | Action and expected result |
+| --- | --- |
+| M9.1 | Hover a favorite and check the grip and grab cursor. Drag the first row below the last and then back above the first. The grabbed row follows the pointer with its name and number visible in light and dark mode. The original row dims, and a line marks the insertion point. A regular click on the number still opens Dialer for review. |
+| M9.2 | Drag a row to the top or bottom edge and hold it there. The list scrolls, the insertion line follows the pointer, and dropping places the favorite at the indicated position. |
+| M9.3 | Drag and press Esc, drop outside the list, and drop at the original position. The order stays the same, the original row returns to full opacity, and the popover remains usable after each gesture. |
+| M9.4 | Force a Favorites write failure during a move. Verify the old order when you return to the list. Repeat and choose Retry after restoring storage. The retry commits the intended move once. |
+| M9.5 | Rename a moved favorite and add a new one. The renamed item keeps its position, the new item appears first, the other items shift down in order, and relaunch restores that order. Verify that dragging preserves the Dialer draft and the existing Recents entries and starts zero handoffs. |
+
+**7 December 2026 · M9.1 (partial).** In the packaged menu bar app on Apple Silicon, the user confirmed that dragging reorders Favorites and that the full row follows the pointer. The remaining M9 scenarios and the appearance-specific checks are pending.
+
 ## What automated tests do not verify
 
 Automated tests cover number normalization, request creation, and the view model with a stub handler. CI confirms macOS compilation and bundle integrity. iPhone availability, system confirmation, and an actual call must be checked manually.
